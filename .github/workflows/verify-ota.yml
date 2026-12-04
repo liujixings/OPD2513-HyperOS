@@ -1,0 +1,23 @@
+name: Verify OTA Release
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to verify
+        required: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Verify signed index and uploaded asset digests
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/contents/tools/verify_release.py?ref=$GITHUB_SHA" --jq .content | base64 --decode > /tmp/verify_release.py
+          gh api "repos/$GITHUB_REPOSITORY/contents/ota.crt?ref=$GITHUB_SHA" --jq .content | base64 --decode > /tmp/ota.crt
+          python3 /tmp/verify_release.py --repository "$GITHUB_REPOSITORY" --tag "$RELEASE_TAG" --certificate /tmp/ota.crt
