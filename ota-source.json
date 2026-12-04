@@ -1,0 +1,6 @@
+{
+  "provider": "github-releases",
+  "repository": "liujixings/OPD2513-HyperOS",
+  "feed_url": "https://github.com/liujixings/OPD2513-HyperOS/releases/latest/download/feed.json",
+  "chunk_bytes": 1992294400
+}
